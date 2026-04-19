@@ -1,0 +1,62 @@
+<div class="page login-page">
+  <div class="login-wrap">
+    <aside class="login-hero card">
+      <span class="hero-kicker">Plataforma Académica</span>
+      <h1>Gestiona cursos, usuarios y progreso en un solo lugar</h1>
+      <p class="muted">
+        SGE Campus centraliza la operación educativa con flujos para admin, profesores y estudiantes.
+      </p>
+      <div class="hero-list">
+        <span>Control de cursos y módulos</span>
+        <span>Gestión de usuarios por roles</span>
+        <span>Panel con métricas de avance</span>
+      </div>
+    </aside>
+
+    <div class="card login-card">
+      <h2>Bienvenido de nuevo</h2>
+      <p class="muted">Ingresa tus credenciales para continuar</p>
+
+      <form (submit)="handleSubmit($event)" class="stack">
+        <label>
+          Correo Electrónico
+          <input
+            type="email"
+            [(ngModel)]="credentials.email"
+            name="email"
+            required
+            [disabled]="loading"
+            placeholder="usuario@institucion.edu"
+          />
+        </label>
+
+        <label>
+          Contraseña
+          <input
+            type="password"
+            [(ngModel)]="credentials.password"
+            name="password"
+            required
+            [disabled]="loading"
+            placeholder="••••••••"
+          />
+        </label>
+
+        <p class="error" *ngIf="error">{{ error }}</p>
+
+        <button class="btn btn-primary" type="submit" [disabled]="loading">
+          {{ loading ? 'Iniciando sesión...' : 'Iniciar Sesión' }}
+        </button>
+      </form>
+
+      <div class="demo-block">
+        <p class="muted">Credenciales de prueba:</p>
+        <div class="row wrap demo-row">
+          <button class="btn btn-soft role-admin" type="button" (click)="fillDemo('admin')">Admin</button>
+          <button class="btn btn-soft role-profesor" type="button" (click)="fillDemo('profesor')">Profesor</button>
+          <button class="btn btn-soft role-estudiante" type="button" (click)="fillDemo('estudiante')">Estudiante</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

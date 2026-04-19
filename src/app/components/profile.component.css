@@ -1,0 +1,49 @@
+.avatar {
+  width: 74px;
+  height: 74px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(140deg, var(--brand), var(--accent));
+  box-shadow: 0 12px 26px rgba(15, 118, 110, 0.3);
+}
+
+.badge {
+  display: inline-block;
+  background: color-mix(in srgb, var(--brand-soft), var(--surface) 34%);
+  color: var(--brand-strong);
+  border: 1px solid color-mix(in srgb, var(--brand), transparent 62%);
+  border-radius: 999px;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.75rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.chip {
+  background: color-mix(in srgb, var(--brand-soft), var(--surface) 42%);
+  color: var(--brand-strong);
+  border: 1px solid color-mix(in srgb, var(--brand), transparent 72%);
+  border-radius: 999px;
+  padding: 0.15rem 0.45rem;
+  font-size: 0.75rem;
+}
+
+.top-gap {
+  margin-top: 0.75rem;
+}
+
+.success {
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--success), #fff 48%);
+  background: color-mix(in srgb, var(--success), transparent 88%);
+  color: color-mix(in srgb, var(--success), #00290d 40%);
+}

@@ -1,0 +1,127 @@
+<div *ngIf="!currentUser || currentUser.rol !== 'admin'" class="card">
+  No tienes permisos para acceder a esta sección.
+</div>
+
+<div *ngIf="currentUser && currentUser.rol === 'admin'" class="stack settings-page">
+  <section class="settings-header">
+    <h1>Configuración del Sistema</h1>
+    <p class="muted">Gestiona permisos y configuraciones globales</p>
+  </section>
+
+  <p *ngIf="message" [class]="message.type === 'error' ? 'error' : 'success'">{{ message.text }}</p>
+
+  <section class="card stack settings-card">
+    <h2>Permisos por Rol</h2>
+    <label class="role-selector">
+      Seleccionar Rol
+      <select [(ngModel)]="selectedRole" name="selectedRole">
+        <option value="admin">Admin</option>
+        <option value="profesor">Profesor</option>
+        <option value="estudiante">Estudiante</option>
+      </select>
+    </label>
+
+    <div class="permission-category stack" *ngFor="let group of groupedPermissions | keyvalue">
+      <h3 class="permission-title">{{ group.key }}</h3>
+      <label class="perm" *ngFor="let permission of group.value">
+        <input
+          type="checkbox"
+          [checked]="hasPermission(permission.id)"
+          (change)="togglePermission(permission.id)"
+        />
+        <div class="perm-copy">
+          <strong>{{ permission.nombre }}</strong>
+          <p class="muted">{{ permission.descripcion }}</p>
+        </div>
+      </label>
+    </div>
+
+    <p class="muted permission-summary">
+      <strong>{{ rolePermissions[selectedRole].length }}</strong> permisos activos para
+      <strong>{{ selectedRole }}</strong>
+    </p>
+
+    <button class="btn btn-primary" [disabled]="loading" (click)="handleSavePermissions()">
+      {{ loading ? 'Guardando...' : 'Guardar Permisos' }}
+    </button>
+  </section>
+
+  <section class="card stack settings-card">
+    <h2>Apariencia</h2>
+    <label class="perm">
+      <input type="checkbox" [checked]="darkMode" (change)="toggleDarkMode()" />
+      <div class="perm-copy">
+        <strong>Modo Oscuro</strong>
+        <p class="muted">Guardar preferencia de tema en el navegador</p>
+      </div>
+    </label>
+  </section>
+
+  <section class="card stack settings-card">
+    <h2>Configuración General</h2>
+
+    <label class="perm">
+      <input type="checkbox" [(ngModel)]="systemSettings.allowSelfRegistration" name="allowSelfRegistration" />
+      <div class="perm-copy">
+        <strong>Permitir auto-registro</strong>
+        <p class="muted">Los usuarios pueden registrarse sin aprobación</p>
+      </div>
+    </label>
+
+    <label class="perm">
+      <input type="checkbox" [(ngModel)]="systemSettings.requireEmailVerification" name="requireEmailVerification" />
+      <div class="perm-copy">
+        <strong>Verificación de email requerida</strong>
+        <p class="muted">Solicitar verificación antes de permitir acceso</p>
+      </div>
+    </label>
+
+    <label class="perm">
+      <input type="checkbox" [(ngModel)]="systemSettings.enableNotifications" name="enableNotifications" />
+      <div class="perm-copy">
+        <strong>Notificaciones activas</strong>
+        <p class="muted">Permite alertas del sistema para cambios importantes</p>
+      </div>
+    </label>
+
+    <label class="perm">
+      <input type="checkbox" [(ngModel)]="systemSettings.enableAuditLog" name="enableAuditLog" />
+      <div class="perm-copy">
+        <strong>Auditoría de acciones</strong>
+        <p class="muted">Registra operaciones críticas de los usuarios</p>
+      </div>
+    </label>
+
+    <label class="perm">
+      <input type="checkbox" [(ngModel)]="systemSettings.allowPublicCourses" name="allowPublicCourses" />
+      <div class="perm-copy">
+        <strong>Cursos públicos</strong>
+        <p class="muted">Permite visibilidad pública de cursos seleccionados</p>
+      </div>
+    </label>
+
+    <label class="perm">
+      <input type="checkbox" [(ngModel)]="systemSettings.maintenanceMode" name="maintenanceMode" />
+      <div class="perm-copy">
+        <strong>Modo mantenimiento</strong>
+        <p class="muted">Restringe el acceso temporal del sistema</p>
+      </div>
+    </label>
+
+    <div class="settings-grid">
+      <label>
+        Tiempo de sesión (minutos)
+        <input type="number" min="15" max="1440" [(ngModel)]="systemSettings.sessionTimeout" name="sessionTimeout" />
+      </label>
+
+      <label>
+        Tamaño máximo de subida (MB)
+        <input type="number" min="1" max="100" [(ngModel)]="systemSettings.maxUploadSize" name="maxUploadSize" />
+      </label>
+    </div>
+
+    <button class="btn btn-primary" [disabled]="loading" (click)="handleSaveSettings()">
+      {{ loading ? 'Guardando...' : 'Guardar Configuración' }}
+    </button>
+  </section>
+</div>

@@ -1,0 +1,137 @@
+<div *ngIf="loading" class="card">Cargando detalles del curso...</div>
+
+<div *ngIf="!loading && (error || !course)" class="stack">
+  <p class="error">{{ error || 'Curso no encontrado' }}</p>
+  <a routerLink="/cursos">Volver a cursos</a>
+</div>
+
+<div *ngIf="!loading && course" class="stack">
+  <p *ngIf="message" class="success">{{ message }}</p>
+  <p *ngIf="error" class="error">{{ error }}</p>
+
+  <p><a routerLink="/cursos">Cursos</a> / {{ course.nombre }}</p>
+
+  <section class="row row-between wrap">
+    <div>
+      <h1>{{ course.nombre }}</h1>
+      <p class="muted">Detalles del curso</p>
+    </div>
+    <div class="row" *ngIf="canEdit || isStudent">
+      <span class="mode-pill" *ngIf="isStudent && isEnrolledInCourse">Inscrito</span>
+      <button
+        class="btn btn-primary"
+        *ngIf="isStudent && !isEnrolledInCourse"
+        [disabled]="enrollmentLoading"
+        (click)="handleEnroll()"
+      >
+        {{ enrollmentLoading ? 'Inscribiendo...' : 'Inscribirme' }}
+      </button>
+      <button class="btn danger" *ngIf="user?.rol === 'admin'" (click)="handleDelete()">Eliminar</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <p>{{ course.descripcion }}</p>
+    <div class="grid grid-3 top-gap">
+      <div class="tile">
+        <strong>Profesor</strong>
+        <p>{{ course.profesor }}</p>
+      </div>
+      <div class="tile">
+        <strong>Duración</strong>
+        <p>{{ course.duracion }}</p>
+      </div>
+      <div class="tile">
+        <strong>Estudiantes</strong>
+        <p>{{ course.estudiantes }}</p>
+      </div>
+      <div class="tile">
+        <strong>Nivel</strong>
+        <p>{{ course.nivel }}</p>
+      </div>
+      <div class="tile" *ngIf="course.categoria">
+        <strong>Categoría</strong>
+        <p>{{ course.categoria }}</p>
+      </div>
+      <div class="tile" *ngIf="course.fechaInicio">
+        <strong>Fecha Inicio</strong>
+        <p>{{ course.fechaInicio }}</p>
+      </div>
+    </div>
+    <div class="chips top-gap" *ngIf="profesor?.especialidad?.length">
+      <span class="chip" *ngFor="let esp of profesor?.especialidad">{{ esp }}</span>
+    </div>
+  </section>
+
+  <ng-container *ngIf="canViewCourseContent; else enrollRequired">
+  <section class="card" *ngIf="course.horario">
+    <h2>Horario</h2>
+    <p class="muted">
+      {{ course.horario.dias.join(', ') }} · {{ course.horario.horaInicio }} - {{ course.horario.horaFin }}
+    </p>
+    <p class="muted">Modalidad: {{ course.horario.modalidad }}</p>
+    <p class="muted" *ngIf="course.horario.salon">Salón: {{ course.horario.salon }}</p>
+    <a *ngIf="course.horario.enlaceVirtual" [href]="course.horario.enlaceVirtual" target="_blank">
+      {{ course.horario.enlaceVirtual }}
+    </a>
+  </section>
+
+  <section class="card" *ngIf="course.modulos?.length; else noModules">
+    <h2>Contenido del Curso</h2>
+    <div class="stack">
+      <details *ngFor="let modulo of course.modulos">
+        <summary>{{ modulo.titulo }} ({{ modulo.lecciones.length }} lecciones)</summary>
+        <p class="muted">{{ modulo.descripcion }}</p>
+        <ul>
+          <li *ngFor="let leccion of modulo.lecciones">
+            {{ leccion.titulo }} - {{ leccion.tipo }} ({{ leccion.duracion }})
+          </li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <ng-template #noModules>
+    <section class="card">
+      <h2>Contenido del Curso</h2>
+      <p class="muted">El contenido detallado estará disponible próximamente.</p>
+    </section>
+  </ng-template>
+
+  <section class="grid grid-2">
+    <article class="card">
+      <h3>Requisitos</h3>
+      <ul>
+        <li *ngFor="let req of course.requisitos ?? ['Conocimientos básicos de programación', 'Computadora con acceso a internet']">
+          {{ req }}
+        </li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3>Qué Aprenderás</h3>
+      <ul>
+        <li *ngFor="let obj of course.objetivos ?? ['Dominar los conceptos fundamentales', 'Desarrollar proyectos prácticos']">
+          {{ obj }}
+        </li>
+      </ul>
+    </article>
+  </section>
+  </ng-container>
+
+  <ng-template #enrollRequired>
+    <section class="card locked-content">
+      <h2>Contenido del Curso Restringido</h2>
+      <p class="muted">
+        Para ver módulos, horario y recursos del curso debes estar inscrito.
+      </p>
+      <button
+        class="btn btn-primary"
+        *ngIf="isStudent && !isEnrolledInCourse"
+        [disabled]="enrollmentLoading"
+        (click)="handleEnroll()"
+      >
+        {{ enrollmentLoading ? 'Inscribiendo...' : 'Inscribirme' }}
+      </button>
+    </section>
+  </ng-template>
+</div>

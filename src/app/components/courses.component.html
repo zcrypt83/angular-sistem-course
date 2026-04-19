@@ -1,0 +1,137 @@
+<div *ngIf="loading" class="card">Cargando cursos...</div>
+
+<div *ngIf="!loading" class="stack">
+  <section class="row row-between wrap catalog-header card">
+    <div>
+      <p class="section-kicker">Catálogo Académico</p>
+      <h1>Gestión de Cursos en Línea</h1>
+      <p class="muted">Administra oferta, matrícula y seguimiento académico en una sola vista.</p>
+    </div>
+    <button *ngIf="canEdit" class="btn btn-primary" (click)="openCreateModal()">Nuevo Curso</button>
+  </section>
+
+  <section class="grid grid-4">
+    <article class="card metric">
+      <span class="muted">Cursos visibles</span>
+      <strong>{{ courses.length }}</strong>
+    </article>
+    <article class="card metric">
+      <span class="muted">Estudiantes activos</span>
+      <strong>{{ totalStudents }}</strong>
+    </article>
+    <article class="card metric">
+      <span class="muted">Gestión actual</span>
+      <strong>{{ canEdit ? 'Edición habilitada' : 'Solo consulta' }}</strong>
+    </article>
+    <article class="card metric">
+      <span class="muted">Búsqueda</span>
+      <strong>{{ searchQuery ? 'Filtrada' : 'General' }}</strong>
+    </article>
+  </section>
+
+  <section class="card filter-bar">
+    <div class="row wrap filter-controls">
+      <input
+        class="input-grow"
+        type="text"
+        [(ngModel)]="searchQuery"
+        (keyup.enter)="handleSearch()"
+        placeholder="Buscar por nombre, profesor o descripción..."
+      />
+      <button class="btn btn-soft" (click)="handleSearch()">Buscar</button>
+      <button class="btn btn-soft" *ngIf="searchQuery" (click)="searchQuery=''; loadCourses()">Limpiar</button>
+    </div>
+    <p class="error" *ngIf="error">{{ error }}</p>
+  </section>
+
+  <section *ngIf="courses.length === 0" class="card empty-card">
+    <h3>{{ user?.rol === 'profesor' ? 'No tienes cursos asignados' : 'No hay cursos disponibles' }}</h3>
+    <p class="muted">Ajusta tus filtros o registra un nuevo curso para iniciar la operación.</p>
+  </section>
+
+  <section class="catalog-grid" *ngIf="courses.length > 0">
+    <article *ngFor="let course of courses; let i = index" class="card course-card">
+      <div class="row row-between card-top">
+        <span class="tag">{{ getDemandTag(course) }}</span>
+        <span class="badge">{{ course.nivel }}</span>
+      </div>
+
+      <h3>{{ course.nombre }}</h3>
+      <p class="muted line-clamp">{{ course.descripcion }}</p>
+
+      <div class="meta-grid">
+        <p><span class="muted">Profesor</span><strong>{{ course.profesor }}</strong></p>
+        <p><span class="muted">Duración</span><strong>{{ course.duracion }}</strong></p>
+        <p><span class="muted">Modalidad</span><strong>{{ getCourseMode(course) }}</strong></p>
+        <p><span class="muted">Matrícula</span><strong>{{ course.estudiantes }}</strong></p>
+      </div>
+
+      <div class="progress-track">
+        <span class="progress-fill" [style.width.%]="getCourseProgress(course, i)"></span>
+      </div>
+      <p class="muted progress-copy">{{ getCourseProgress(course, i) }}% de estructura académica completada</p>
+
+      <div class="chips" *ngIf="getProfesorEspecialidades(course.profesor).length > 0">
+        <span *ngFor="let esp of getProfesorEspecialidades(course.profesor).slice(0,3)" class="chip">{{ esp }}</span>
+      </div>
+
+      <div class="row row-between top-gap card-actions">
+        <a class="btn btn-soft" [routerLink]="['/cursos', course.id]">Ver detalles</a>
+        <div class="row" *ngIf="canEdit">
+          <button class="btn btn-soft" (click)="openEditModal(course)">Editar</button>
+          <button class="btn danger" *ngIf="user?.rol === 'admin'" (click)="handleDelete(course.id)">Eliminar</button>
+        </div>
+      </div>
+    </article>
+  </section>
+</div>
+
+<div class="overlay" *ngIf="showModal">
+  <div class="card modal">
+    <h2>{{ editingCourse ? 'Editar Curso' : 'Nuevo Curso' }}</h2>
+
+    <form (submit)="handleSubmit($event)" class="stack">
+      <label>
+        Nombre del Curso
+        <input type="text" [(ngModel)]="formData.nombre" name="nombre" required />
+      </label>
+
+      <label>
+        Descripción
+        <textarea [(ngModel)]="formData.descripcion" name="descripcion" rows="3" required></textarea>
+      </label>
+
+      <label>
+        Profesor
+        <input type="text" [(ngModel)]="formData.profesor" name="profesor" required />
+      </label>
+
+      <div class="grid grid-2">
+        <label>
+          Duración
+          <input type="text" [(ngModel)]="formData.duracion" name="duracion" required />
+        </label>
+        <label>
+          Nivel
+          <select [(ngModel)]="formData.nivel" name="nivel">
+            <option>Básico</option>
+            <option>Intermedio</option>
+            <option>Avanzado</option>
+          </select>
+        </label>
+      </div>
+
+      <label>
+        Número de Estudiantes
+        <input type="number" min="0" [(ngModel)]="formData.estudiantes" name="estudiantes" />
+      </label>
+
+      <p class="error" *ngIf="error">{{ error }}</p>
+
+      <div class="row">
+        <button class="btn btn-primary" type="submit">{{ editingCourse ? 'Actualizar' : 'Crear' }}</button>
+        <button class="btn btn-soft" type="button" (click)="showModal = false">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>

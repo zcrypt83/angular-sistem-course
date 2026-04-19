@@ -1,0 +1,111 @@
+<div *ngIf="loading" class="card">Cargando dashboard...</div>
+
+<div *ngIf="!loading" class="stack">
+  <section class="card hero">
+    <div>
+      <p class="hero-kicker">Learning Management Platform</p>
+      <h1>Bienvenido, {{ user?.nombre }}</h1>
+      <p class="muted">Monitorea operación académica, avance de cursos y rendimiento institucional.</p>
+    </div>
+    <div class="hero-actions">
+      <a class="btn btn-primary" routerLink="/cursos">Ir al catálogo</a>
+      <a class="btn btn-soft" *ngIf="user?.rol === 'estudiante'" routerLink="/mis-cursos">Abrir Mis Cursos</a>
+      <a class="btn btn-soft" *ngIf="user?.rol === 'admin'" routerLink="/usuarios">Administrar usuarios</a>
+    </div>
+  </section>
+
+  <section class="grid grid-4">
+    <article class="card kpi">
+      <h3>Total de Cursos</h3>
+      <p class="stat">{{ stats.totalCursos }}</p>
+      <p class="muted">{{ getKpiCaption('courses') }}</p>
+    </article>
+    <article class="card kpi" *ngIf="user?.rol === 'admin'">
+      <h3>Total de Usuarios</h3>
+      <p class="stat">{{ stats.totalUsuarios }}</p>
+      <p class="muted">{{ getKpiCaption('users') }}</p>
+    </article>
+    <article class="card kpi" *ngIf="user?.rol === 'admin'">
+      <h3>Profesores</h3>
+      <p class="stat">{{ stats.totalProfesores }}</p>
+      <p class="muted">{{ getKpiCaption('teachers') }}</p>
+    </article>
+    <article class="card kpi" *ngIf="user?.rol === 'admin'">
+      <h3>Estudiantes</h3>
+      <p class="stat">{{ stats.totalEstudiantes }}</p>
+      <p class="muted">{{ getKpiCaption('students') }}</p>
+    </article>
+  </section>
+
+  <section class="grid dashboard-grid">
+    <article class="card">
+      <div class="row row-between">
+        <h2>{{ user?.rol === 'profesor' ? 'Cursos a Cargo' : 'Cursos Prioritarios' }}</h2>
+        <a routerLink="/cursos">Ver todos</a>
+      </div>
+
+      <div *ngIf="courses.length === 0" class="muted">No hay cursos para mostrar.</div>
+
+      <div class="stack" *ngIf="courses.length > 0">
+        <a class="item" *ngFor="let course of courses; let i = index" [routerLink]="['/cursos', course.id]">
+          <div class="row row-between">
+            <strong>{{ course.nombre }}</strong>
+            <span class="badge">{{ course.nivel }}</span>
+          </div>
+          <p class="muted">
+            {{ course.profesor }} · {{ course.duracion }} · {{ course.estudiantes }} estudiantes
+          </p>
+          <div class="progress-track">
+            <span class="progress-fill" [style.width.%]="getCourseProgress(course, i)"></span>
+          </div>
+          <p class="muted">{{ getCourseProgress(course, i) }}% de planificación completada</p>
+          <div class="chips" *ngIf="getProfesorEspecialidades(course.profesor).length > 0">
+            <span *ngFor="let esp of getProfesorEspecialidades(course.profesor).slice(0, 3)" class="chip">
+              {{ esp }}
+            </span>
+          </div>
+        </a>
+      </div>
+    </article>
+
+    <article class="card">
+      <h2>Próximos Inicios</h2>
+      <div class="stack" *ngIf="upcomingCourses.length > 0; else emptyUpcoming">
+        <div class="upcoming-item" *ngFor="let course of upcomingCourses">
+          <div>
+            <strong>{{ course.nombre }}</strong>
+            <p class="muted">{{ course.profesor }}</p>
+          </div>
+          <div class="upcoming-date">
+            <span class="muted">Inicio</span>
+            <strong>{{ course.fechaInicio || 'Por definir' }}</strong>
+          </div>
+        </div>
+      </div>
+      <ng-template #emptyUpcoming>
+        <p class="muted">No hay fechas programadas.</p>
+      </ng-template>
+    </article>
+
+    <article class="card info" *ngIf="user?.rol === 'admin'">
+      <h3>Centro de Administración</h3>
+      <p class="muted">
+        Gestiona usuarios, revisa la asignación docente y mantén la operación académica bajo control.
+      </p>
+      <div class="stack top-gap">
+        <a class="btn btn-primary" routerLink="/usuarios">Gestionar Usuarios</a>
+        <a class="btn btn-soft" routerLink="/configuracion">Políticas y permisos</a>
+      </div>
+    </article>
+
+    <article class="card" *ngIf="priorityCourses.length > 0">
+      <h3>Cursos con Mayor Demanda</h3>
+      <div class="stack">
+        <div class="demand-row" *ngFor="let course of priorityCourses">
+          <span>{{ course.nombre }}</span>
+          <strong>{{ course.estudiantes }}</strong>
+        </div>
+      </div>
+    </article>
+  </section>
+</div>

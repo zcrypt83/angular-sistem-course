@@ -1,0 +1,132 @@
+<div *ngIf="loading" class="card">Cargando usuarios...</div>
+
+<div *ngIf="!loading" class="stack">
+  <section class="row row-between wrap">
+    <div>
+      <h1>Gestión de Usuarios</h1>
+      <p class="muted">Administra los usuarios del sistema</p>
+    </div>
+    <button class="btn btn-primary" (click)="openCreateModal()">Nuevo Usuario</button>
+  </section>
+
+  <section class="row wrap">
+    <input
+      class="input-grow"
+      type="text"
+      [(ngModel)]="searchQuery"
+      (keyup.enter)="handleSearch()"
+      placeholder="Buscar usuarios por nombre o email..."
+    />
+    <button class="btn btn-soft" (click)="handleSearch()">Buscar</button>
+    <button class="btn btn-soft" *ngIf="searchQuery" (click)="searchQuery=''; loadUsers()">Limpiar</button>
+  </section>
+
+  <p class="error" *ngIf="error">{{ error }}</p>
+
+  <section class="card table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Usuario</th>
+          <th>Email</th>
+          <th>Rol</th>
+          <th>Especialidades</th>
+          <th>Fecha Registro</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of users">
+          <td>{{ user.nombre }}</td>
+          <td>{{ user.email }}</td>
+          <td><span class="badge">{{ user.rol }}</span></td>
+          <td>
+            <span *ngIf="user.rol !== 'profesor' || !user.especialidad?.length" class="muted">-</span>
+            <span *ngIf="user.rol === 'profesor' && user.especialidad?.length">
+              {{ user.especialidad?.slice(0,2)?.join(', ') }}
+              <span *ngIf="(user.especialidad?.length ?? 0) > 2"> +{{ (user.especialidad?.length ?? 0) - 2 }}</span>
+            </span>
+          </td>
+          <td>{{ user.fechaRegistro }}</td>
+          <td>
+            <div class="row">
+              <button class="btn btn-soft" (click)="openEditModal(user)">Editar</button>
+              <button class="btn danger" (click)="handleDelete(user.id)">Eliminar</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section *ngIf="users.length === 0" class="card">
+    <p class="muted">No se encontraron usuarios</p>
+  </section>
+</div>
+
+<div class="overlay" *ngIf="showModal">
+  <div class="card modal">
+    <h2>{{ editingUser ? 'Editar Usuario' : 'Nuevo Usuario' }}</h2>
+
+    <form (submit)="handleSubmit($event)" class="stack">
+      <label>
+        Nombre Completo
+        <input type="text" [(ngModel)]="formData.nombre" name="nombre" required />
+      </label>
+
+      <label>
+        Email
+        <input type="email" [(ngModel)]="formData.email" name="email" required />
+      </label>
+
+      <label>
+        Contraseña {{ editingUser ? '(opcional)' : '' }}
+        <input
+          type="password"
+          [(ngModel)]="formData.password"
+          name="password"
+          [required]="!editingUser"
+        />
+      </label>
+
+      <label>
+        Rol
+        <select [(ngModel)]="formData.rol" name="rol">
+          <option value="estudiante">Estudiante</option>
+          <option value="profesor">Profesor</option>
+          <option value="admin">Administrador</option>
+        </select>
+      </label>
+
+      <div *ngIf="formData.rol === 'profesor'" class="stack">
+        <label>
+          Especialidades
+          <div class="row wrap">
+            <input
+              class="input-grow"
+              type="text"
+              [(ngModel)]="especialidadInput"
+              name="especialidadInput"
+              (keyup.enter)="addEspecialidad(); $event.preventDefault()"
+              placeholder="Ej: Desarrollo Web, Python..."
+            />
+            <button class="btn btn-soft" type="button" (click)="addEspecialidad()">Agregar</button>
+          </div>
+        </label>
+        <div class="chips">
+          <span class="chip" *ngFor="let esp of formData.especialidad; let i = index">
+            {{ esp }}
+            <button type="button" class="chip-btn" (click)="removeEspecialidad(i)">×</button>
+          </span>
+        </div>
+      </div>
+
+      <p class="error" *ngIf="error">{{ error }}</p>
+
+      <div class="row">
+        <button class="btn btn-primary" type="submit">{{ editingUser ? 'Actualizar' : 'Crear' }}</button>
+        <button class="btn btn-soft" type="button" (click)="showModal=false">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>

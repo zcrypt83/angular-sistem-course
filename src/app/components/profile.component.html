@@ -1,0 +1,78 @@
+<div *ngIf="!currentUser" class="card">Usuario no disponible</div>
+
+<div *ngIf="currentUser" class="stack">
+  <section>
+    <h1>Mi Perfil</h1>
+    <p class="muted">Gestiona tu información personal y configuración de cuenta</p>
+  </section>
+
+  <p *ngIf="message" [class]="message.type === 'error' ? 'error' : 'success'">{{ message.text }}</p>
+
+  <section class="card">
+    <div class="row">
+      <div class="avatar">{{ getInitials(currentUser.nombre) }}</div>
+      <div>
+        <h3>{{ currentUser.nombre }}</h3>
+        <p class="muted">{{ currentUser.email }}</p>
+        <span class="badge">{{ currentUser.rol }}</span>
+      </div>
+    </div>
+
+    <form (submit)="handleSubmit($event)" class="stack top-gap">
+      <label>
+        Nombre Completo
+        <input type="text" [(ngModel)]="formData.nombre" name="nombre" [disabled]="!isEditing" />
+      </label>
+      <label>
+        Correo Electrónico
+        <input type="email" [(ngModel)]="formData.email" name="email" [disabled]="!isEditing" />
+      </label>
+      <label>
+        Rol
+        <input [value]="currentUser.rol" disabled />
+      </label>
+      <label>
+        Fecha de Registro
+        <input [value]="currentUser.fechaRegistro" disabled />
+      </label>
+
+      <div *ngIf="currentUser.rol === 'profesor'">
+        <strong>Especialidades</strong>
+        <div class="chips top-gap" *ngIf="currentUser.especialidad?.length; else noEsp">
+          <span class="chip" *ngFor="let esp of currentUser.especialidad">{{ esp }}</span>
+        </div>
+        <ng-template #noEsp><p class="muted">No hay especialidades registradas</p></ng-template>
+      </div>
+
+      <div class="row" *ngIf="!isEditing">
+        <button type="button" class="btn btn-primary" (click)="isEditing = true">Editar Perfil</button>
+      </div>
+
+      <div *ngIf="isEditing" class="stack">
+        <h3>Cambiar Contraseña (opcional)</h3>
+        <label>
+          Contraseña Actual
+          <input type="password" [(ngModel)]="formData.currentPassword" name="currentPassword" />
+        </label>
+        <label>
+          Nueva Contraseña
+          <input type="password" [(ngModel)]="formData.newPassword" name="newPassword" />
+        </label>
+        <label>
+          Confirmar Nueva Contraseña
+          <input type="password" [(ngModel)]="formData.confirmPassword" name="confirmPassword" />
+        </label>
+        <p class="muted">Deja estos campos vacíos si no deseas cambiar tu contraseña.</p>
+
+        <div class="row">
+          <button class="btn btn-primary" type="submit" [disabled]="loading">
+            {{ loading ? 'Guardando...' : 'Guardar Cambios' }}
+          </button>
+          <button class="btn btn-soft" type="button" (click)="handleCancel()" [disabled]="loading">
+            Cancelar
+          </button>
+        </div>
+      </div>
+    </form>
+  </section>
+</div>

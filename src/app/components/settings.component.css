@@ -1,0 +1,82 @@
+.settings-page {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.settings-header {
+  margin-bottom: 0.15rem;
+}
+
+.settings-card {
+  gap: 0.9rem;
+}
+
+.role-selector {
+  max-width: 320px;
+}
+
+.permission-category {
+  border-top: 1px dashed var(--border);
+  padding-top: 0.8rem;
+}
+
+.permission-title {
+  margin-bottom: 0.1rem;
+}
+
+.perm {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 0.72rem;
+  padding: 0.64rem;
+  background: color-mix(in srgb, var(--surface), var(--bg-soft) 12%);
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.perm:hover {
+  border-color: color-mix(in srgb, var(--brand), transparent 60%);
+  background: color-mix(in srgb, var(--surface), var(--brand-soft) 22%);
+}
+
+.perm-copy {
+  min-width: 0;
+}
+
+.perm-copy strong {
+  display: block;
+  margin-bottom: 0.08rem;
+}
+
+.permission-summary {
+  background: color-mix(in srgb, var(--surface), var(--bg-soft) 30%);
+  border: 1px solid var(--border);
+  border-radius: 0.72rem;
+  padding: 0.55rem 0.65rem;
+}
+
+.settings-grid {
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.success {
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--success), #fff 48%);
+  background: color-mix(in srgb, var(--success), transparent 88%);
+  color: color-mix(in srgb, var(--success), #00290d 40%);
+}
+
+@media (max-width: 760px) {
+  .settings-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .role-selector {
+    max-width: none;
+  }
+}

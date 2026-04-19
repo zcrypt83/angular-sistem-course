@@ -1,0 +1,56 @@
+<div class="shell">
+  <aside class="sidebar" [class.open]="sidebarOpen">
+    <div class="brand">
+      <span class="brand-mark">SG</span>
+      <div class="brand-copy">
+        <strong>SGE Campus</strong>
+        <span class="muted">Online Learning Suite</span>
+      </div>
+    </div>
+
+    <div class="sidebar-meta" *ngIf="user">
+      <p class="muted">Conectado como</p>
+      <strong>{{ user.nombre }}</strong>
+      <span class="role-pill">{{ user.rol }}</span>
+    </div>
+
+    <nav class="nav">
+      <a
+        *ngFor="let item of visibleNavItems"
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="closeSidebar()"
+      >
+        <span class="nav-code">{{ item.code }}</span>
+        <span>{{ item.label }}</span>
+      </a>
+    </nav>
+  </aside>
+
+  <div class="backdrop" *ngIf="sidebarOpen" (click)="closeSidebar()"></div>
+
+  <section class="workspace">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="btn btn-soft menu-btn" type="button" (click)="toggleSidebar()">Menu</button>
+        <div>
+          <strong class="workspace-title">Campus Operations Center</strong>
+          <p class="muted">Gestión integral de cursos en línea</p>
+        </div>
+      </div>
+
+      <div class="topbar-right" *ngIf="user">
+        <div class="user-meta">
+          <strong>{{ user.nombre }}</strong>
+          <span class="muted role-pill">{{ user.rol }}</span>
+        </div>
+        <button class="btn btn-soft" (click)="handleLogout()">Salir</button>
+      </div>
+    </header>
+
+    <main class="workspace-main container">
+      <router-outlet></router-outlet>
+    </main>
+  </section>
+</div>

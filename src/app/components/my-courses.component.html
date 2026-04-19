@@ -1,0 +1,187 @@
+<div *ngIf="!user || user.rol !== 'estudiante'" class="card">
+  Esta sección está disponible solo para estudiantes.
+</div>
+
+<div *ngIf="user && user.rol === 'estudiante' && loading" class="card">Cargando Mis Cursos...</div>
+
+<div *ngIf="user && user.rol === 'estudiante' && !loading" class="stack">
+  <section class="card panel-header">
+    <div>
+      <p class="section-kicker">Student Learning Hub</p>
+      <h1>Mis Cursos</h1>
+      <p class="muted">Gestiona tus inscripciones y organiza tus horarios según modalidad y clases.</p>
+    </div>
+    <div class="header-stats">
+      <div class="stat-chip">
+        <span class="muted">Inscritos</span>
+        <strong>{{ myCourses.length }}</strong>
+      </div>
+      <div class="stat-chip">
+        <span class="muted">Disponibles</span>
+        <strong>{{ availableCourses.length }}</strong>
+      </div>
+      <div class="stat-chip">
+        <span class="muted">Cruces</span>
+        <strong>{{ scheduleConflicts.length }}</strong>
+      </div>
+    </div>
+  </section>
+
+  <p *ngIf="message" class="success">{{ message }}</p>
+  <p *ngIf="error" class="error">{{ error }}</p>
+
+  <section class="grid two-col">
+    <article class="card stack">
+      <div class="row row-between">
+        <h2>Mis Cursos Inscritos</h2>
+      </div>
+
+      <div *ngIf="myCourses.length === 0" class="empty-state">
+        <p class="muted">Todavía no estás inscrito en ningún curso.</p>
+      </div>
+
+      <div class="stack" *ngIf="myCourses.length > 0">
+        <div class="course-item" *ngFor="let course of myCourses">
+          <div class="row row-between wrap">
+            <div>
+              <strong>{{ course.nombre }}</strong>
+              <p class="muted">{{ course.profesor }} · {{ course.nivel }} · {{ course.duracion }}</p>
+            </div>
+            <div class="row wrap">
+              <a class="btn btn-soft" [routerLink]="['/cursos', course.id]">Ver contenido</a>
+              <button class="btn danger" (click)="unenroll(course.id)" [disabled]="searching">Retirarme</button>
+            </div>
+          </div>
+          <p class="muted">{{ course.descripcion }}</p>
+          <p class="schedule-line" *ngIf="course.horario">
+            {{ course.horario.modalidad }} · {{ course.horario.dias.join(', ') }} ·
+            {{ course.horario.horaInicio }} - {{ course.horario.horaFin }}
+          </p>
+        </div>
+      </div>
+    </article>
+
+    <article class="card stack">
+      <div class="row row-between">
+        <h2>Inscribirme a Nuevos Cursos</h2>
+      </div>
+
+      <div class="row">
+        <input
+          class="input-grow"
+          type="text"
+          [(ngModel)]="searchQuery"
+          placeholder="Buscar por curso, profesor o categoría..."
+        />
+      </div>
+
+      <div *ngIf="filteredAvailableCourses.length === 0" class="empty-state">
+        <p class="muted">No hay cursos disponibles con ese filtro.</p>
+      </div>
+
+      <div class="stack" *ngIf="filteredAvailableCourses.length > 0">
+        <div class="course-item available" *ngFor="let course of filteredAvailableCourses.slice(0, 10)">
+          <div class="row row-between wrap">
+            <div>
+              <strong>{{ course.nombre }}</strong>
+              <p class="muted">{{ course.profesor }} · {{ course.nivel }} · {{ course.estudiantes }} estudiantes</p>
+            </div>
+            <div class="row wrap">
+              <a class="btn btn-soft" [routerLink]="['/cursos', course.id]">Ver detalle</a>
+              <button class="btn btn-primary" (click)="enroll(course.id)" [disabled]="searching">
+                Inscribirme
+              </button>
+            </div>
+          </div>
+          <p class="muted">{{ course.descripcion }}</p>
+          <p class="schedule-line" *ngIf="course.horario">
+            {{ course.horario.modalidad }} · {{ course.horario.dias.join(', ') }} ·
+            {{ course.horario.horaInicio }} - {{ course.horario.horaFin }}
+          </p>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="card stack">
+    <h2>Preferencias de Horario</h2>
+    <p class="muted">Ajusta modalidad y días para ver un horario adaptado a tu disponibilidad.</p>
+
+    <div class="preferences-grid">
+      <label>
+        Modalidad Preferida
+        <select
+          [ngModel]="preferences.preferredMode"
+          (ngModelChange)="updatePreferredMode($event)"
+          [disabled]="preferencesSaving"
+        >
+          <option value="Todas">Todas</option>
+          <option value="Virtual">Virtual</option>
+          <option value="Presencial">Presencial</option>
+          <option value="Híbrido">Híbrido</option>
+        </select>
+      </label>
+
+      <div>
+        <span class="muted">Días preferidos</span>
+        <div class="chips day-chips">
+          <button
+            type="button"
+            class="chip day-chip"
+            [class.active]="isPreferredDay(day)"
+            *ngFor="let day of ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo']"
+            (click)="togglePreferredDay(day)"
+            [disabled]="preferencesSaving"
+          >
+            {{ day }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid two-col">
+    <article class="card stack">
+      <h2>Mi Horario Semanal</h2>
+      <div *ngIf="scheduleEntries.length === 0" class="empty-state">
+        <p class="muted">No hay clases en tu horario con la configuración actual.</p>
+      </div>
+
+      <div class="stack" *ngIf="scheduleEntries.length > 0">
+        <div class="day-block" *ngFor="let dayGroup of scheduleByDay">
+          <h3>{{ dayGroup.day }}</h3>
+          <div class="stack" *ngIf="dayGroup.entries.length > 0; else noDayClass">
+            <div class="schedule-item" *ngFor="let entry of dayGroup.entries">
+              <div class="row row-between wrap">
+                <strong>{{ entry.courseName }}</strong>
+                <span class="mode-pill">{{ entry.modalidad }}</span>
+              </div>
+              <p class="muted">{{ entry.profesor }} · {{ entry.horaInicio }} - {{ entry.horaFin }}</p>
+              <p class="muted" *ngIf="entry.salon">Salón: {{ entry.salon }}</p>
+              <a *ngIf="entry.enlaceVirtual" [href]="entry.enlaceVirtual" target="_blank">Entrar a clase virtual</a>
+            </div>
+          </div>
+          <ng-template #noDayClass>
+            <p class="muted">Sin clases este día.</p>
+          </ng-template>
+        </div>
+      </div>
+    </article>
+
+    <article class="card stack">
+      <h2>Alertas de Conflicto</h2>
+      <p class="muted">Revisa cruces de horario para reorganizar tus clases.</p>
+
+      <div *ngIf="scheduleConflicts.length === 0" class="empty-state ok">
+        <p>Sin conflictos detectados.</p>
+      </div>
+
+      <div class="stack" *ngIf="scheduleConflicts.length > 0">
+        <div class="conflict-item" *ngFor="let conflict of scheduleConflicts">
+          <strong>{{ conflict.dia }} · {{ conflict.horaInicio }} - {{ conflict.horaFin }}</strong>
+          <p class="muted">{{ conflict.firstCourseName }} se cruza con {{ conflict.secondCourseName }}</p>
+        </div>
+      </div>
+    </article>
+  </section>
+</div>

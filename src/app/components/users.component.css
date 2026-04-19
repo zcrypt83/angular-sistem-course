@@ -1,0 +1,89 @@
+.wrap {
+  flex-wrap: wrap;
+}
+
+.input-grow {
+  flex: 1 1 260px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border-radius: 0.8rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.72rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+th {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.84rem;
+  letter-spacing: 0.01em;
+  color: var(--text-muted);
+}
+
+tbody tr {
+  transition: background-color 130ms ease;
+}
+
+tbody tr:hover {
+  background: color-mix(in srgb, var(--surface), var(--brand-soft) 30%);
+}
+
+.badge {
+  background: color-mix(in srgb, var(--brand-soft), var(--surface) 36%);
+  color: var(--brand-strong);
+  border: 1px solid color-mix(in srgb, var(--brand), transparent 62%);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  padding: 0.2rem 0.5rem;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 12, 20, 0.58);
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  z-index: 30;
+  backdrop-filter: blur(3px);
+}
+
+.modal {
+  width: min(100%, 650px);
+  box-shadow: var(--shadow-md);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: color-mix(in srgb, var(--brand-soft), var(--surface) 42%);
+  color: var(--brand-strong);
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--brand), transparent 72%);
+  padding: 0.2rem 0.5rem;
+}
+
+.chip-btn {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: inherit;
+}

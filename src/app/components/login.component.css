@@ -1,0 +1,94 @@
+.login-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1.1rem;
+  background:
+    radial-gradient(circle at 10% 8%, rgba(15, 118, 110, 0.2), transparent 35%),
+    radial-gradient(circle at 92% 86%, rgba(251, 146, 60, 0.18), transparent 28%);
+}
+
+.login-wrap {
+  width: min(980px, 100%);
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 1rem;
+}
+
+.login-hero {
+  padding: 1.2rem 1.25rem;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--surface), var(--brand-soft) 54%), var(--surface));
+}
+
+.hero-kicker {
+  display: inline-flex;
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--brand-strong);
+  background: color-mix(in srgb, var(--brand-soft), #fff 25%);
+}
+
+.hero-list {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+}
+
+.hero-list span {
+  position: relative;
+  padding-left: 1rem;
+}
+
+.hero-list span::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.48rem;
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 999px;
+  background: linear-gradient(140deg, var(--brand), var(--accent));
+}
+
+.login-card {
+  width: 100%;
+  padding: 1.15rem 1.1rem;
+}
+
+.demo-block {
+  margin-top: 1.25rem;
+  padding-top: 1.05rem;
+  border-top: 1px solid var(--border);
+}
+
+.demo-row {
+  margin-top: 0.4rem;
+}
+
+.role-admin:hover {
+  border-color: #a855f7;
+  color: #7e22ce;
+}
+
+.role-profesor:hover {
+  border-color: #0ea5e9;
+  color: #0369a1;
+}
+
+.role-estudiante:hover {
+  border-color: #10b981;
+  color: #047857;
+}
+
+@media (max-width: 860px) {
+  .login-wrap {
+    grid-template-columns: 1fr;
+  }
+
+  .login-hero {
+    order: 2;
+  }
+}
